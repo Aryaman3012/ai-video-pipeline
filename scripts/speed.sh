@@ -2,6 +2,8 @@
 # Speed a finished video up without pitch shift. 24 fps x 1.25 = 30 fps keeps every frame.
 # usage: scripts/speed.sh in.mp4 out.mp4 [factor=1.25]
 set -euo pipefail
+[ $# -ge 2 ] || { echo "usage: scripts/speed.sh <in.mp4> <out.mp4> [factor=1.25]" >&2; exit 2; }
+[ -f "$1" ] || { echo "speed: $1 not found" >&2; exit 2; }
 in="$1"; out="$2"; k="${3:-1.25}"
 fps=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 "$in")
 newfps=$(python3 -c "from fractions import Fraction as F;print(float(F('$fps')*F('$k')))")

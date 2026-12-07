@@ -2,6 +2,8 @@
 description: Prep clips, generate captions and compose the video in Remotion
 ---
 
+Only start once `checkpoints.storyboard_approved` is true in `job.json`.
+
 1. **Project.** Copy `examples/heyanaya-script2/remotion` to a new folder. Keep:
    - `components/` (SpeakerShot, Captions, Chrome, bits)
    - `scripts/master.sh`

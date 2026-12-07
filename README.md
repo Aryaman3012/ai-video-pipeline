@@ -6,6 +6,8 @@ This repo is a playbook for making a **new video**, or **editing an existing one
 - **Workflows:** `.agent/workflows/`, step-by-step procedures you run as slash commands in Antigravity.
 - **Scripts:** `scripts/`, deterministic tools the workflows call.
 - **Reference project:** `examples/heyanaya-script2/`, the Remotion project, script, EDL and captions config from the first video. Copy it as a starting point.
+- **Job state:** `templates/job.json` and `progress.md`, copied into `jobs/<name>/` for each video. They record checkpoints, deliverables and QC results so any session can pick the job up.
+- **Claude Code skill:** `.claude/skills/video-production/SKILL.md`, which loads the same playbook in Claude Code.
 - **History:** `docs/PROCESS.md`, what was done on that first video and which rule each step became.
 
 ## Workflows
@@ -24,6 +26,8 @@ This repo is a playbook for making a **new video**, or **editing an existing one
 
 | Script | Does |
 |---|---|
+| `doctor.sh` | Environment check; run it first. Prints a fix line per problem |
+| `qc.py clips\|render <job.json>` | Clip QC (sharpness, clipping, script match, strips) or render QC (spec, loudness, black video, flash frames, transition strips). It sets `passes`. `--selftest` included |
 | `transcribe.sh <clips> <out>` | Whisper transcripts with word timestamps |
 | `match_script.py script.txt <tx> [--apply <clips>]` | Order plan with SPLIT, LOW-MATCH and MISSING flags. `--selftest` included |
 | `prep_clips.sh edl.csv <out>` | Trim, auto-crop bars, clean and level audio |
@@ -63,7 +67,4 @@ Then set `REMOTION_CHROME` to the path that last command prints, because Remotio
 
 ## Self-checks
 
-```bash
-python3 -I scripts/match_script.py --selftest
-python3 -I scripts/captions.py --selftest
-```
+`scripts/doctor.sh` runs all three (`match_script.py`, `captions.py`, `qc.py`, each with `--selftest`).

@@ -97,6 +97,8 @@ def selftest():
 def main(argv):
     if argv[1:] == ["--selftest"]:
         return selftest()
+    if len(argv) < 3 or not os.path.exists(argv[1]) or not os.path.isdir(argv[2]):
+        sys.exit("usage: scripts/match_script.py <script.txt> <transcripts_dir> [--apply <clips_dir>]  |  --selftest")
     lines = parse_script(argv[1])
     rows = plan(lines, load_transcripts(argv[2]))
     apply_dir = argv[argv.index("--apply") + 1] if "--apply" in argv else None

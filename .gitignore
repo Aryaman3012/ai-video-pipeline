@@ -5,3 +5,4 @@ out/
 *.wav
 transcripts/
 .DS_Store
+jobs/*/qc/

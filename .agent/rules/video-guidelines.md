@@ -6,6 +6,23 @@ trigger: always_on
 
 Apply these on every task that makes a new video, edits an existing one, or makes a variant of one. The workflows in `.agent/workflows/` run the steps; this file sets the standard each step must meet.
 
+## 0. Job state and session routine
+
+Every job lives in `jobs/<name>/`, created from `templates/` (copy both files when the job starts).
+
+- `job.json` holds the paths, the **checkpoints** (`order_approved`, `storyboard_approved`, `human_watched`), the clip QC results and the **deliverables**, each with its spec and `passes`.
+- `progress.md` is the session log, newest entry first.
+
+**At the start of every session:** run `scripts/doctor.sh` and fix every FAIL. Then read `progress.md`, `job.json` and `git log --oneline -10`, and continue from the first unfinished item.
+
+**Hard rules:**
+- Never edit a deliverable's `spec` unless the user changes the brief.
+- Only `scripts/qc.py` sets `passes`. Never set it by hand.
+- Set a checkpoint to `true` only after the user says yes in chat. Don't start the next stage while its checkpoint is `false`.
+- `human_watched` is set by the user, never by the agent.
+
+**At the end of every session:** add an entry to `progress.md` (done, next, blockers) and commit `jobs/<name>/` with a message saying what changed.
+
 ## 1. Inputs and source of truth
 
 - The **script** (Google Doc or `.md`) is the source of truth for order and wording. Read it before touching footage. If a doc holds several scripts, confirm which one the clips belong to by transcribing the clips. Don't go by file names.
@@ -76,10 +93,24 @@ Every layout must be checked in **every** format with rendered stills before a f
 
 ## 7. Quality control (before saying "done")
 
-1. Render stills of every scene in every format and look at them as a contact sheet.
-2. Check the duration, fps, resolution and loudness of each delivered file with `ffprobe`/`ebur128`.
-3. Look for captions covering faces, overflowing graphics, wrong fonts (a serif fallback means a missing `fontFamily`) and caption mishearings.
-4. Tell the user plainly what you checked and what you didn't. You can't watch a whole video: say so, and ask them to watch it before publishing.
+**Source clips:** run `scripts/qc.py clips jobs/<name>/job.json` after ordering.
+- FAIL means a soft take: recommend regenerating it and give the prompt.
+- WARN means clipped audio or a paraphrased line: report it.
+- Look at each clip strip in `qc/` for AI artifacts (hands, mic, mouth).
+
+**During the build:** render stills of every scene in every format and look at them as a contact sheet. Look for overflow, wrong fonts (a serif fallback means a missing `fontFamily`) and captions over faces.
+
+**Renders:** run `scripts/qc.py render jobs/<name>/job.json`. It checks size, fps, duration, loudness, black video and flash frames, and writes `passes`. Fix every FAIL. Each flash-frame WARN means checking the transition strip.
+
+**Review the transition strip** (`qc/<id>_transitions.jpg`) against these six points:
+1. Each transition reads cleanly, with no jump or mismatched motion across the cut.
+2. The B-roll matches the line being spoken.
+3. Captions don't cover faces, phones or key graphics.
+4. There are no AI artifacts.
+5. Fonts and colours are on-brand.
+6. There is at most one stylised transition.
+
+A deliverable is done when `passes` is true and all six points are fine. Tell the user what you checked and what you didn't. You can't watch a whole video, so ask them to watch it and set `human_watched`.
 
 ## 8. Delivery
 

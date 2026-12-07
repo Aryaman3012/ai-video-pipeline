@@ -2,7 +2,9 @@
 description: Make a new video end to end from a script and generated clips
 ---
 
-Follow `.agent/rules/video-guidelines.md` at every step. Stop and ask the user at each **checkpoint**.
+Follow `.agent/rules/video-guidelines.md` at every step, including the section 0 session routine. Stop and ask the user at each **checkpoint**, and record each approval in `job.json`.
+
+If `jobs/<name>/` already exists, don't start over: read `progress.md` and continue.
 
 1. **Intake.** Ask the user for:
    - the script (Doc link or file)
@@ -13,10 +15,16 @@ Follow `.agent/rules/video-guidelines.md` at every step. Stop and ask the user a
    - the CTA or end-card text
    - the delivery destination
 
-   Save the script as `script.txt`, one `Speaker: line` per row.
+   Then:
+   1. Run `scripts/doctor.sh`.
+   2. Create `jobs/<name>/` by copying `templates/job.json` and `templates/progress.md` into it.
+   3. Save the script as `jobs/<name>/script.txt`, one `Speaker: line` per row.
+   4. Fill in the `job.json` paths. Add one deliverable per format × speed, with its spec and a duration range from the storyboard estimate.
+   5. Commit.
 2. Run `/order-clips`. **Checkpoint:** show the order table, SPLIT and LOW-MATCH flags and wording deviations.
 3. Run `/storyboard`. **Checkpoint:** get the storyboard approved.
 4. Run `/build-video`.
 5. Run `/export-formats`.
 6. Run `/deliver-drive` if the user wants the files in Drive.
-7. Summarise what was made, where it is, what was checked and what wasn't, and the open items (missing B-roll, URL, music, upscaling).
+7. Make sure every deliverable has `passes` set to true, then add an entry to `progress.md` and commit.
+8. Summarise what was made, where it is, what was checked and what wasn't, and the open items (missing B-roll, URL, music, upscaling).

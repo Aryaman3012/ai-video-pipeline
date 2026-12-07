@@ -82,6 +82,8 @@ def selftest():
 def main(argv):
     if argv[1:] == ["--selftest"]:
         return selftest()
+    if len(argv) < 3 or not os.path.exists(argv[1]) or not os.path.isdir(os.path.dirname(argv[2]) or '.'):
+        sys.exit("usage: scripts/captions.py <transcripts_dir> <out captions.ts> [captions.config.json]  |  --selftest")
     tx, out = argv[1], argv[2]
     cfg = json.load(open(argv[3])) if len(argv) > 3 else {}
     data = {}

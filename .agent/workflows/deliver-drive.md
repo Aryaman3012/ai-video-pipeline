@@ -2,6 +2,7 @@
 description: Upload finished videos to a private Google Drive folder
 ---
 
+0. Only upload deliverables whose `passes` is true in `job.json`.
 1. Create the folder with the Google Drive connector (`create_file`, mimeType `application/vnd.google-apps.folder`). Note its id and URL. The connector can't upload large videos, so don't try.
 2. Upload with rclone. This never creates share links:
 

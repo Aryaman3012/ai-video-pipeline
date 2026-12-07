@@ -18,5 +18,5 @@ description: Make a variant or edit of an existing video (unbranded/informationa
    - a takeaway end card (3 concrete checks or tips) in place of a CTA
    - captions that move only while split screens are up
 5. **Cutdowns:** keep the hook, the core insight, the turn and the close. Put B-roll over any join where the same speaker appears twice in a row.
-6. Run step 6 of `/build-video` (stills in every format), then `/export-formats` for this composition only.
+6. Add the variant's deliverables to the job's `job.json`, or start a new job. Run step 6 of `/build-video` (stills in every format), then `/export-formats` for these deliverables only.
 7. Report what was removed, what was added and the new runtime.

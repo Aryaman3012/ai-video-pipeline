@@ -3,6 +3,8 @@
 # EDL csv columns: id,source,in,out   (seconds; header row required)
 # usage: scripts/prep_clips.sh edl.csv <out_dir>
 set -euo pipefail
+[ $# -eq 2 ] || { echo "usage: scripts/prep_clips.sh <edl.csv> <out_dir>   (edl columns: id,source,in,out with a header row)" >&2; exit 2; }
+[ -f "$1" ] || { echo "prep_clips: EDL $1 not found" >&2; exit 2; }
 edl="$1"; out="$2"; mkdir -p "$out"
 tail -n +2 "$edl" | while IFS=, read -r id src in end; do
   [ -z "$id" ] && continue

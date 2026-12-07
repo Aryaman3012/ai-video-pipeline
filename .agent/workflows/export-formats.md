@@ -10,12 +10,11 @@ description: Render all formats, master loudness, make speed variants and QC the
    ```
 
    Set `SPEED=` to skip the speed copies.
-3. QC each file:
+3. Point each deliverable's `file` in `job.json` at its output. Then run the render checks:
 
    ```bash
-   ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact <file>
-   ffmpeg -i <file> -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:"
+   python3 -I scripts/qc.py render jobs/<name>/job.json
    ```
 
-4. Pull about 10 frames from the final file at scene midpoints and check them as a contact sheet.
-5. Report each file with its format, duration, fps and loudness, and say it hasn't been watched end to end.
+4. Fix every FAIL and re-run. Review each `qc/<id>_transitions.jpg` against the six points in section 7 of the guidelines.
+5. Report each file with its format, duration, fps, loudness and QC result, and say it hasn't been watched end to end. Then add an entry to `progress.md` and commit.

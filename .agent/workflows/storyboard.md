@@ -14,4 +14,6 @@ description: Write a beat-by-beat storyboard for approval before building
 5. Add a cutdown of about 45 seconds if the full cut runs over 60 seconds.
 6. Publish the storyboard as a page (frames from each clip, a timeline bar, one card per beat) or save it as `storyboard.md`.
 
-**Checkpoint:** wait for the user's approval.
+7. Update each deliverable's duration range in `job.json` from the storyboard runtime.
+
+**Checkpoint:** wait for the user's approval, then set `checkpoints.storyboard_approved` to true, add an entry to `progress.md` and commit.

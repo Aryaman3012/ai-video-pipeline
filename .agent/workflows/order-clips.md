@@ -25,3 +25,5 @@ description: Transcribe clips and order them by the script lines they speak
    ```
 
 5. Check nothing was lost: the clip count before and after must match, plus any split parts.
+6. Run `scripts/qc.py clips jobs/<name>/job.json` and look at the clip strips in `jobs/<name>/qc/`. Report soft takes (FAIL), clipped audio and paraphrases.
+7. After the user approves the order, set `checkpoints.order_approved` to true. Add an entry to `progress.md` and commit.
