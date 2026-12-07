@@ -1,5 +1,21 @@
 # Setup and onboarding guide for the Antigravity agent
 
+**Where the repo is:** on Aryaman's Mac, at
+
+```
+/Users/aryaman/Downloads/Oct 29 - 14_10/reel-harness
+```
+
+The path contains spaces, so always quote it. The repo has no online copy yet. On any other machine, copy this folder over first.
+
+**Handover message** (for the user to paste into Antigravity's agent chat, with this folder open as the workspace):
+
+```text
+The video-production harness repo is at "/Users/aryaman/Downloads/Oct 29 - 14_10/reel-harness". Read ANTIGRAVITY.md in that folder and follow it, steps 1 to 9. Ask me only at the steps marked ASK THE USER.
+```
+
+---
+
 You are the Antigravity agent, and this workspace is a playbook for making new videos, and editing existing ones, from AI-generated clips and a script. It contains:
 
 - **Standards:** `.agent/rules/video-guidelines.md`, which should be always on
@@ -18,7 +34,10 @@ Keep a short status line per step (PASS / FIXED / WAITING ON USER / FAILED) for 
 ## 1. Confirm the workspace
 
 1. Run `pwd`, and check that the folder contains `.agent/rules/video-guidelines.md`, `.agent/workflows/` and `scripts/doctor.sh`.
-2. If they're missing, the wrong folder is open. **ASK THE USER** to choose File → Open Folder in Antigravity and select the `reel-harness` folder, the one that contains `.agent/`. Then stop until they reopen it.
+2. If they're missing, the open workspace is a different folder:
+   1. Check the repo exists: `ls "/Users/aryaman/Downloads/Oct 29 - 14_10/reel-harness/.agent"`. If it doesn't, tell the user and stop.
+   2. **ASK THE USER** to choose File → Open Folder in Antigravity and select `/Users/aryaman/Downloads/Oct 29 - 14_10/reel-harness`. Antigravity only loads the rule and workflows from the open workspace.
+   3. Stop until they've reopened it.
 3. If this folder came from a copy rather than `git clone`, run `git status`. If it isn't a git repo, run `git init && git add -A && git commit -m "Import reel harness"`, because the job routine commits after every session.
 
 ## 2. Install the tools
