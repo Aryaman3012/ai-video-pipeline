@@ -1,103 +1,115 @@
-# Handover: running the reel harness in Antigravity
+# Setup and onboarding guide for the Antigravity agent
 
-This repo is a playbook for making new videos, and editing existing ones, from AI-generated clips and a script. It contains:
+You are the Antigravity agent, and this workspace is a playbook for making new videos, and editing existing ones, from AI-generated clips and a script. It contains:
 
-- **Standards:** `.agent/rules/video-guidelines.md`, always on
+- **Standards:** `.agent/rules/video-guidelines.md`, which should be always on
 - **Procedures:** `.agent/workflows/`, run as slash commands
 - **Tools:** `scripts/`
 - **Job state:** `jobs/<name>/`
 
-Part A is for the person setting it up. Part B is the first message to paste into Antigravity's agent chat. Part C is the agent's onboarding checklist.
+Work through steps 1–9 in order. Do everything yourself, except the steps marked **ASK THE USER**: those need a password, a browser sign-in, or an Antigravity settings screen you can't reach. Tell the user exactly what to do and wait for them to confirm.
+
+After step 9 you are done. Don't start a video job until the user gives you one with `/new-video` or `/edit-video`.
+
+Keep a short status line per step (PASS / FIXED / WAITING ON USER / FAILED) for the report at step 9.
 
 ---
 
-## Part A — Setup (person, about 15 minutes, once per machine)
+## 1. Confirm the workspace
 
-1. **Install the tools** in Terminal:
+1. Run `pwd`, and check that the folder contains `.agent/rules/video-guidelines.md`, `.agent/workflows/` and `scripts/doctor.sh`.
+2. If they're missing, the wrong folder is open. **ASK THE USER** to choose File → Open Folder in Antigravity and select the `reel-harness` folder, the one that contains `.agent/`. Then stop until they reopen it.
+3. If this folder came from a copy rather than `git clone`, run `git status`. If it isn't a git repo, run `git init && git add -A && git commit -m "Import reel harness"`, because the job routine commits after every session.
+
+## 2. Install the tools
+
+1. Run `scripts/doctor.sh` to see what's missing. It prints one fix line per problem.
+2. Install whatever it lists:
+   - Homebrew packages: `brew install ffmpeg node pipx rclone`
+   - Whisper: `pipx install openai-whisper`, then `pipx ensurepath`
+3. If `brew` itself is missing, **ASK THE USER** to install Homebrew from https://brew.sh, since it needs their Mac password. Then continue.
+4. If `ffmpeg` is older than 6.0 (doctor says it lacks `blurdetect`), run `brew upgrade ffmpeg`.
+
+## 3. Set up the render browser
+
+Remotion's bundled browser crashes on some Macs, so give it its own:
+
+1. Run `npx @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"`.
+2. Take the executable path it prints (it ends in `chrome-headless-shell`) and add it to `~/.zshrc`, only if a `REMOTION_CHROME` line isn't there already:
 
    ```bash
-   brew install ffmpeg rclone node pipx
+   grep -q REMOTION_CHROME ~/.zshrc || echo 'export REMOTION_CHROME="<printed path>"' >> ~/.zshrc
    ```
+
+3. Run `export REMOTION_CHROME="<printed path>"` in the current terminal as well.
+4. Check it works. In `examples/heyanaya-script2/remotion`, run `npm install`, then:
 
    ```bash
-   pipx install openai-whisper
+   npx remotion compositions src/index.ts
    ```
 
-   ```bash
-   npx @puppeteer/browsers install chrome-headless-shell@stable
-   ```
+   It should list `Reel16x9`, `Reel9x16`, `Info9x16` and `Reel1x1`. If it hangs or prints "Target closed", the browser path is wrong: redo step 3.
 
-2. **Point Remotion at that browser.** Copy the path the last command printed, then add it to `~/.zshrc`:
+## 4. Optional: Google Drive delivery
 
-   ```bash
-   echo 'export REMOTION_CHROME="<path printed above>"' >> ~/.zshrc
-   ```
+Skip this step unless the user wants videos delivered to Drive.
 
-   Remotion's bundled browser crashes on some Macs; this avoids it.
-3. **Optional: Google Drive delivery.** Run `rclone config` and add a Google Drive remote named `gdrive`, signing in with your work Google account.
-4. **Get the repo.** Clone it, or copy the `reel-harness` folder onto this machine.
-5. **Open it in Antigravity.** Choose File → Open Folder and select the `reel-harness` folder, the one that contains `.agent/`. Restart Antigravity if it was open when you edited `~/.zshrc`.
-6. **Check the rule.** In the agent panel, open `…` → Customizations → Rules. `video-guidelines` must be listed with activation **Always On**. Change it there if it isn't.
-7. **Check the workflows.** In Customizations → Workflows, these seven must be listed: `new-video`, `order-clips`, `storyboard`, `build-video`, `export-formats`, `edit-video`, `deliver-drive`.
-8. **Allow terminal commands.** In Settings → Agent, set the terminal command policy to **Auto**, or to **Request review** to approve each command. The workflows run `ffmpeg`, `whisper`, `npx remotion`, `python3` and `rclone`.
-9. **Optional: Drive connector.** In the agent's MCP settings, add the Google Drive MCP server. It's only used to create delivery folders; uploads go through rclone.
-10. **Paste Part B** into a new agent chat.
+1. Run `rclone listremotes`. If `gdrive:` is listed, run `rclone lsd gdrive: --max-depth 1` to check it still works, and you're done.
+2. Otherwise **ASK THE USER** to run `rclone config` in a terminal:
+   - choose `n` for a new remote, name it `gdrive`, storage type `drive`, and accept the defaults
+   - when the browser opens, sign in with their work Google account
 
----
+   A Google sign-in is theirs to complete. Never type credentials yourself. Then re-check with `rclone lsd gdrive: --max-depth 1`.
+3. Never run `rclone link` and never change sharing. Uploads stay private (guidelines §8).
 
-## Part B — First message to paste into the Antigravity agent
+## 5. Check the environment
 
-```text
-You're taking over a video-production harness in this workspace. Before doing any video work:
-1. Read ANTIGRAVITY.md (Part C is your onboarding checklist), AGENTS.md and .agent/rules/video-guidelines.md.
-2. Complete every item in Part C and report the result of each one: pass, fail, and what you'd need from me.
-3. Don't start a video job until I give you one with /new-video or /edit-video.
-```
+1. Run `scripts/doctor.sh` again. It must end with `OK environment ready`.
+2. Fix any FAIL using its fix line. A remaining WARN is fine if it's only about Drive and the user skipped step 4.
+3. The doctor also runs the three self-checks (`match_script.py`, `captions.py`, `qc.py` with `--selftest`). Every one must pass.
 
----
+## 6. Check that the rule and workflows are loaded
 
-## Part C — Agent onboarding checklist
+1. **Rule.** Check whether `video-guidelines` is applied to you right now. Do you see its text ("Video production guidelines", sections 0–9) as an active rule, beyond having read the file? If it isn't active, **ASK THE USER** to open the agent panel → `…` → Customizations → Rules and set `video-guidelines` to **Always On**.
+2. **Workflows.** **ASK THE USER** to type `/` in the agent chat and confirm these seven appear: `new-video`, `order-clips`, `storyboard`, `build-video`, `export-formats`, `edit-video`, `deliver-drive`. If any is missing, check the file is in `.agent/workflows/` and starts with a `description:` header. Then ask them to reload the window.
+3. **Terminal commands.** Every video job runs `ffmpeg`, `whisper`, `npx remotion`, `python3` and `rclone`. **ASK THE USER** to set Settings → Agent → terminal command policy to **Auto**, or to **Request review** if they'd rather approve each command.
 
-Work through these in order and report each one.
+## 7. Learn the playbook
 
-1. **Read the standards.** Read `.agent/rules/video-guidelines.md` in full. Pay most attention to:
-   - section 0: job state and the session routine
-   - section 2: ordering clips
-   - section 7: quality control and the six review points
-   - section 8: delivery, which never creates share links
-2. **Check the rule and workflows are active.** Confirm `video-guidelines` is applied to this conversation and that typing `/` lists the seven workflows. If either is missing, tell the user which setup step in Part A to repeat.
-3. **Check the environment.** Run `scripts/doctor.sh` from the repo root.
-   - Every FAIL blocks work: give the user its fix line.
-   - A WARN about `REMOTION_CHROME` or `rclone` blocks only rendering or Drive delivery.
-4. **Run the self-checks.** `doctor.sh` already runs `match_script.py`, `captions.py` and `qc.py` with `--selftest`. Confirm all three printed no FAIL.
-5. **Learn the tools.** Run each script in `scripts/` without arguments and read its usage line. Don't read the source unless a script fails.
-6. **Learn the job files.** Read `templates/job.json` and `templates/progress.md`. Every job is a copy of these in `jobs/<name>/`. Paths in `job.json` are relative to the job folder; commands run from the repo root.
-7. **Learn the reference project.** Skim `examples/heyanaya-script2/remotion/src/timeline.ts`, `Reel.tsx` and one scene (`scenes/Split.tsx`). New videos copy this project and replace the timeline, scenes, theme and logos. Don't re-render the example.
-8. **Report back.** Summarise in one short list:
-   - environment status
-   - anything blocked
-   - how you'll run a job: which workflow, and where you'll stop for approval
+1. Read `.agent/rules/video-guidelines.md` in full. Pay most attention to:
+   - §0: job state, the session routine and the hard rules
+   - §2: ordering clips
+   - §7: quality control and the six review points
+   - §8: delivery
+2. Read every file in `.agent/workflows/`. `new-video.md` and `edit-video.md` are the entry points; the rest are their stages.
+3. Run each script in `scripts/` without arguments and read its usage line. Read the source only if a script fails.
+4. Read `templates/job.json` and `templates/progress.md`.
+   - Every job is a copy of these in `jobs/<name>/`.
+   - Paths in `job.json` are relative to the job folder.
+   - Commands run from the repo root.
+5. Skim `examples/heyanaya-script2/remotion/src/timeline.ts`, `Reel.tsx` and `scenes/Split.tsx`. New videos copy this project and replace the timeline, scenes, theme and logos. Never re-render the example as if it were a new job.
+6. Read `docs/PROCESS.md` to see how the first video was made and why each rule exists.
 
----
+## 8. Commit the setup
 
-## How jobs run (for the person)
+If steps 1–7 changed anything in the repo (for example `package-lock.json`), commit it with the message `Antigravity setup`. Don't commit `node_modules/` or anything under `out/`; `.gitignore` already excludes them.
 
-| You type | The agent does | It stops for you when |
-|---|---|---|
-| `/new-video` + script link, clips folder, brand files, formats, speeds, end-card text, delivery folder | Intake → orders clips → clip QC → storyboard → build → render all formats → render QC → optional Drive upload | It has the clip order and QC flags, then again with the storyboard. You answer yes, or give changes |
-| `/edit-video` + an existing job or project, and the change (for example "unbranded informational 9:16 at 1.25×") | Builds the variant as a new composition, then renders and runs QC | It shows the plan of changes before building |
-| "Continue job `<name>`" | Reads `jobs/<name>/progress.md` and `job.json`, then resumes at the first unfinished step | Same checkpoints as above |
+## 9. Report to the user
 
-**Your part in every job:**
-- Answer the two checkpoints.
-- Do the by-ear checks the agent lists: clipped takes, voice drift, split cut points.
-- Watch each finished file in full before publishing, then tell the agent so it can set `human_watched`.
+Send one short message containing:
 
-**What the agent won't do:**
-- delete or overwrite source clips
-- skip a checkpoint
-- mark a deliverable as passing without `qc.py`
-- create Drive share links
+1. The status line for each of steps 1–8.
+2. Anything still waiting on the user, and exactly what they need to do.
+3. How a job will run:
+   - `/new-video` with the script link, clips folder, brand files, formats, speeds, end-card text and delivery folder
+   - you stop for approval after the clip order and again after the storyboard
+   - the user does the by-ear checks you list and watches every final file in full before publishing
+   - "Continue job `<name>`" resumes from `jobs/<name>/progress.md`
+4. What you won't do:
+   - delete or overwrite source clips
+   - skip a checkpoint
+   - mark a deliverable as passing without `scripts/qc.py`
+   - create Drive share links
 
 ---
 
@@ -105,10 +117,10 @@ Work through these in order and report each one.
 
 | Symptom | Fix |
 |---|---|
-| A render hangs at "Getting composition", or fails with "Target closed" | `REMOTION_CHROME` is unset or wrong. Redo Part A step 2 and restart Antigravity |
-| `doctor.sh`: whisper not found | `pipx install openai-whisper`, then open a new terminal |
+| A render hangs at "Getting composition", or fails with "Target closed" | `REMOTION_CHROME` is unset or wrong. Redo step 3, then open a new terminal |
+| `whisper: command not found` after installing | Run `pipx ensurepath`, then open a new terminal |
 | `qc.py render` FAIL on loudness | Re-run `scripts/master.sh` on the raw render |
 | A flash-frame WARN | Usually an animated transition counted as two cuts. Check `qc/<id>_transitions.jpg` |
-| The rule isn't applied | Customizations → Rules → set `video-guidelines` to Always On |
-| A workflow is missing from `/` | Check the file is in `.agent/workflows/` and starts with a `description:` header |
-| The Drive upload fails | Run `rclone config reconnect gdrive:`. rclone's shared Google client ID is being retired, so you may need to create your own (rclone.org/drive) |
+| The rule isn't applied | Ask the user: Customizations → Rules → `video-guidelines` → Always On |
+| A workflow is missing from `/` | Check its file is in `.agent/workflows/` with a `description:` header, then ask the user to reload |
+| The Drive upload fails with an auth error | Ask the user to run `rclone config reconnect gdrive:`. rclone's shared Google client ID is being retired, so they may need their own (rclone.org/drive) |

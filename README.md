@@ -55,7 +55,7 @@ Then set `REMOTION_CHROME` to the path that last command prints, because Remotio
 
 ## Using it in Antigravity
 
-The full handover, with setup, a first message to paste and the agent onboarding checklist, is in [ANTIGRAVITY.md](ANTIGRAVITY.md). Short version:
+The Antigravity agent can set itself up. Open this folder in Antigravity and tell the agent: **"Read ANTIGRAVITY.md and follow it."** It installs the tools, sets up the render browser, checks the environment, learns the playbook, and asks you only for approvals, sign-ins and settings screens. The manual steps below are for reference:
 
 1. **Open the repo as the workspace.** In Antigravity, choose **File → Open Folder** and pick `reel-harness`, or clone it first. The agent picks up the `.agent/` folder from the workspace root.
 2. **Check that the rule is loaded.** Open the agent panel's **Customizations** (the `…` menu → Customizations) → **Rules**. `video-guidelines` should be listed with activation **Always On**. If it shows a different mode, set it to Always On there.
