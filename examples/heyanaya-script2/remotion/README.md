@@ -28,7 +28,7 @@ npm run render:1x1
 After rendering, run the loudness master (−14 LUFS, −1 dBTP):
 
 ```bash
-./master.sh out/raw-16x9.mp4 out/heyanaya-script2-16x9.mp4
+../../../scripts/master.sh out/raw-16x9.mp4 out/heyanaya-script2-16x9.mp4
 ```
 
 ## What's where
