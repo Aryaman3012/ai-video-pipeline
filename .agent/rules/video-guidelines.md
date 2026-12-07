@@ -16,9 +16,10 @@ Every job lives in `jobs/<name>/`, created from `templates/` (copy both files wh
 **At the start of every session:** run `scripts/doctor.sh` and fix every FAIL. Then read `progress.md`, `job.json` and `git log --oneline -10`, and continue from the first unfinished item.
 
 **Hard rules:**
-- Never edit a deliverable's `spec` unless the user changes the brief.
+- Paths in `job.json` are relative to the job folder. Commands in the workflows run from the repo root.
+- A deliverable's `spec` is set at intake. `spec.duration` is filled in once, from the approved storyboard. After that, change the spec only if the user changes the brief.
 - Only `scripts/qc.py` sets `passes`. Never set it by hand.
-- Set a checkpoint to `true` only after the user says yes in chat. Don't start the next stage while its checkpoint is `false`.
+- Set a checkpoint to `true` only after the user says yes in chat, and log the approval (date, what was approved) in `progress.md`. Don't start the next stage while its checkpoint is `false`.
 - `human_watched` is set by the user, never by the agent.
 
 **At the end of every session:** add an entry to `progress.md` (done, next, blockers) and commit `jobs/<name>/` with a message saying what changed.
@@ -27,7 +28,7 @@ Every job lives in `jobs/<name>/`, created from `templates/` (copy both files wh
 
 - The **script** (Google Doc or `.md`) is the source of truth for order and wording. Read it before touching footage. If a doc holds several scripts, confirm which one the clips belong to by transcribing the clips. Don't go by file names.
 - Ask for the **brand system** before designing anything: a `DESIGN.md`, tokens file, logo files. Use its colours, fonts and colour meanings (for example green = money/success, red = missed/alert). If none exists, ask; don't invent one.
-- Never edit or delete source footage. Rename only when the user asks for ordering. When a clip is split, keep the untouched original in `_original_unsplit/`.
+- Never edit or delete source footage. Rename only when the user asks for ordering. A split is two EDL rows on the same untouched source file, so nothing needs backing up. Only if you physically cut files, keep the original in `_original_unsplit/` outside the clips folder.
 
 ## 2. Ordering clips to the script
 
@@ -36,7 +37,8 @@ Every job lives in `jobs/<name>/`, created from `templates/` (copy both files wh
 - Two clips that each speak part of one line are both kept, in the order they fall inside the line.
 - **LOW-MATCH** means the take paraphrases or shortens the line. Keep it, and report the wording difference to the user.
 - **MISSING** lines get reported. Never fill them with something else.
-- Report every deviation from the script wording (paraphrase, dropped word) so the user can decide on a regeneration.
+- Report every deviation from the script wording (paraphrase, dropped word) so the user can decide on a regeneration. LOW-MATCH only catches big ones, so compare the transcript with the line for every clip scoring under 0.95.
+- You can't listen. List every by-ear check (clipped takes, voice drift, split cut points) for the user instead of marking it done.
 
 ## 3. Storyboard before building
 

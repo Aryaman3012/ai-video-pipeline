@@ -3,6 +3,4 @@ out/
 *.mp4
 *.mov
 *.wav
-transcripts/
 .DS_Store
-jobs/*/qc/

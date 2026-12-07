@@ -5,6 +5,18 @@
   "transcripts_dir": "transcripts",
   "project_dir": "remotion",
   "brand": "path/to/DESIGN.md",
+  "brief": {
+    "formats": [],
+    "speeds": [],
+    "end_card": {
+      "headline": "",
+      "cta": "",
+      "url": ""
+    },
+    "logos": [],
+    "delivery": "",
+    "open_items": []
+  },
   "checkpoints": {
     "order_approved": false,
     "storyboard_approved": false,
@@ -13,10 +25,18 @@
   "clips": {},
   "deliverables": [
     {
-      "id": "9x16-1.25x",
-      "composition": "Reel9x16",
-      "file": "remotion/out/CHANGE-ME-Reel9x16-1.25x.mp4",
-      "spec": {"width": 1080, "height": 1920, "fps": 30, "duration": [60, 75]},
+      "id": "CHANGE-ME-format-speed",
+      "composition": "CHANGE-ME",
+      "file": "remotion/out/CHANGE-ME.mp4",
+      "spec": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "duration": [
+          0,
+          0
+        ]
+      },
       "passes": false,
       "qc_notes": []
     }

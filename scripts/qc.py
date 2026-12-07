@@ -176,7 +176,7 @@ def main():
     ap.add_argument("--only", help="render mode: check one deliverable id")
     a = ap.parse_args()
     if not os.path.isfile(a.job):
-        sys.exit(f"qc: {a.job} not found. Start a job with: cp -r templates jobs/<name> (see /new-video)")
+        sys.exit(f"qc: {a.job} not found. Start a job: mkdir jobs/<name> && cp templates/job.json templates/progress.md jobs/<name>/ (see /new-video)")
     job, jdir = json.load(open(a.job)), os.path.dirname(os.path.abspath(a.job))
     clips_mode(job, jdir) if a.mode == "clips" else render_mode(job, jdir, a.only)
     with open(a.job, "w") as fh:

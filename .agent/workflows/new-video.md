@@ -19,8 +19,9 @@ If `jobs/<name>/` already exists, don't start over: read `progress.md` and conti
    1. Run `scripts/doctor.sh`.
    2. Create `jobs/<name>/` by copying `templates/job.json` and `templates/progress.md` into it.
    3. Save the script as `jobs/<name>/script.txt`, one `Speaker: line` per row.
-   4. Fill in the `job.json` paths. Add one deliverable per format × speed, with its spec and a duration range from the storyboard estimate.
-   5. Commit.
+   4. Fill in the `job.json` paths (relative to the job folder) and the `brief`. Put any intake question the user didn't answer in `brief.open_items` and ask again at the next checkpoint.
+   5. Replace the placeholder deliverable with one deliverable per format × speed. Set size and fps; leave `duration` at `[0, 0]` until the storyboard is approved.
+   6. Add an entry to `progress.md` and commit.
 2. Run `/order-clips`. **Checkpoint:** show the order table, SPLIT and LOW-MATCH flags and wording deviations.
 3. Run `/storyboard`. **Checkpoint:** get the storyboard approved.
 4. Run `/build-video`.

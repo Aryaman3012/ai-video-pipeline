@@ -23,5 +23,5 @@ fi
 for t in match_script captions qc; do
   python3 -I "$here/$t.py" --selftest >/dev/null 2>&1 || { echo "FAIL  $t.py selftest -> run: python3 -I scripts/$t.py --selftest"; bad=1; }
 done
-[ $bad -eq 0 ] && echo "OK    environment ready"
+[ $bad -eq 0 ] && echo "OK    environment ready (read any WARN above)"
 exit $bad

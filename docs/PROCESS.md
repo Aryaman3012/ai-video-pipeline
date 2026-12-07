@@ -16,3 +16,15 @@ This log records the session the harness was built from. Each step names the gui
 | 10 | 1:1 adapt | Square composition with the 16:9 layouts at 75% and the product scene stacked. | Guidelines §5 |
 | 11 | Delivery | Folder made with the Drive connector, files uploaded with rclone, no share links. | `/deliver-drive` |
 | 12 | Informational cut | Removed the HeyAnaya line, the setup question before it, the product scene, the logo and the brand labels. Added a chapter header and a takeaway end card. Captions move only during split screens. | `/edit-video` |
+
+## Harness trial run (Dec 2026)
+
+A fresh agent with no context ran `/new-video` on the Script 2 clips in a throwaway clone. Order was approved (simulated) and it stopped at the storyboard checkpoint. Job state, checkpoints, `qc.py clips` and the session routine all worked. The 20 friction points it reported led to these fixes:
+- spec duration is set once, from the storyboard
+- a `brief` block in `job.json`
+- paths are relative to the job folder
+- clear split/EDL rules
+- a manual check of wording for clips scoring under 0.95
+- by-ear checks get listed for the user
+- the end card is part of the storyboard
+- transcripts and QC images are committed so jobs resume on another machine

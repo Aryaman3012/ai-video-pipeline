@@ -10,7 +10,7 @@ Only start once `checkpoints.storyboard_approved` is true in `job.json`.
    - the overall structure
 
    Replace `src/timeline.ts`, the scenes, `theme.ts` (brand tokens) and the logos. Run `npm install`.
-2. **Prep clips.** Write `edl.csv` with every beat: `id,source,in,out` (source in/out points from the storyboard). Then run:
+2. **Prep clips.** Complete `jobs/<name>/edl.csv` with every beat (it already holds the split rows from `/order-clips`): `id,source,in,out` (source in/out points from the storyboard). Then run:
 
    ```bash
    scripts/prep_clips.sh edl.csv <project>/public/clips
