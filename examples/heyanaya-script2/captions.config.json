@@ -1,0 +1,5 @@
+{
+  "fix": {"Heianaya": "HeyAnaya", "inquiry": "enquiry", "inquiries": "enquiries", "train": "chain"},
+  "pos": ["p&ls", "same", "marketing", "heyanaya", "bookings", "booking", "straight", "away", "quick", "response", "revenue", "already", "today", "leads", "generating", "opportunity"],
+  "neg": ["unanswered", "delayed", "never", "losing", "different"]
+}

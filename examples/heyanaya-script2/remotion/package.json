@@ -1,0 +1,22 @@
+{
+  "name": "heyanaya-reel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:16x9": "remotion render Reel16x9 out/heyanaya-script2-16x9.mp4",
+    "render:9x16": "remotion render Reel9x16 out/heyanaya-script2-9x16.mp4",
+    "render:1x1": "remotion render Reel1x1 out/heyanaya-script2-1x1.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.534",
+    "@remotion/google-fonts": "4.0.534",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.534"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}
